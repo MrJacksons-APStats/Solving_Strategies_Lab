@@ -1130,7 +1130,7 @@ const topic = () => TOPICS.find(t => t.id === currentTab);
 function showMap(){
   drawTabs();
   const T = topic();
-  app.innerHTML = `<h2>${esc(T.title)}</h2><p class="map-intro">${T.blurb} Get ${T.correctInARow} correct in a row to unlock the next level.</p><ul class="levels"></ul>`;
+  app.innerHTML = `<h2>${esc(T.title)}</h2><p class="map-intro">${T.blurb} Get ${T.correctInARow} correct to unlock the next level. A problem you finish with the step-by-step help doesn’t count, but it doesn’t take away the ones you already have.</p><ul class="levels"></ul>`;
   const ul = app.querySelector("ul");
   T.levels.forEach((lv, i) => {
     const li = document.createElement("li");
@@ -1148,7 +1148,7 @@ function showLevel(i){
   drawTabs();
   const T = topic(), lv = T.levels[i], N = T.correctInARow;
   let streak = 0;
-  let specialAt = rint(0, N-1);        // which problem in this run of N has 1 or 0 solutions
+  let specialAt = rint(0, N-1);        // which of the N counted problems has 1 or 0 solutions (Abs) or 2/0 real (Ext L3)
   app.innerHTML = `
     <button class="back">Back to levels</button>
     <h2>${lv.name}</h2>
@@ -1164,7 +1164,7 @@ function showLevel(i){
     <div id="winBox"></div>`;
   app.querySelector(".back").onclick = showMap;
   const meter = app.querySelector(".meter");
-  const drawMeter = () => meter.innerHTML = `<span>Correct in a row:</span>` +
+  const drawMeter = () => meter.innerHTML = `<span>Correct:</span>` +
     Array.from({length:N}, (_, k) => `<span class="dot ${k < streak ? "on" : ""}" aria-hidden="true"></span>`).join("") +
     `<span>${streak} of ${N}</span>`;
   drawMeter();
@@ -1289,8 +1289,7 @@ function showLevel(i){
   }
 
   function finishProblem(clean){
-    streak = clean ? streak + 1 : 0;
-    if(!clean) specialAt = rint(0, N-1);
+    if(clean) streak++;                 // a running total: a miss no longer resets the count
     drawMeter();
     const work = app.querySelector("#problem");
     if(streak >= N){
@@ -1313,7 +1312,7 @@ function showLevel(i){
     if(!clean){
       const msg = document.createElement("p");
       msg.className = "note";
-      msg.textContent = `You finished this one with help, so your streak starts over. Get ${N} in a row on your own to pass the level.`;
+      msg.textContent = `You finished this one with help, so it doesn’t count. You still have ${streak} of ${N}.`;
       work.append(msg);
     }
     nb.focus();
