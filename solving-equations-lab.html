@@ -1148,6 +1148,8 @@ function showLevel(i){
   drawTabs();
   const T = topic(), lv = T.levels[i], N = T.correctInARow;
   let streak = 0;
+  let missesInRow = 0;                 // misses since the last correct answer or the last walkthrough
+  const MISS_LIMIT = 3;                // the 3rd miss in a row goes straight to the walkthrough
   let specialAt = rint(0, N-1);        // which of the N counted problems has 1 or 0 solutions (Abs) or 2/0 real (Ext L3)
   app.innerHTML = `
     <button class="back">Back to levels</button>
@@ -1210,9 +1212,28 @@ function showLevel(i){
       } else {
         const all = two ? P.real.concat(P.ext) : P.sols;
         const some = uniq(L.concat(L2)).some(x => all.some(y => close(x,y)));
+        const part = some ? "Part of your answer is right, but not all of it. " : "";
+        missesInRow++;
         fb.className = "feedback bad";
-        fb.innerHTML = `Not yet. <span class="hint">${some ? "Part of your answer is right, but not all of it. " : ""}Let’s work through it step by step.</span>`;
-        runGuide(P, box.querySelector("#guide"));
+        if(missesInRow >= MISS_LIMIT){
+          missesInRow = 0;
+          fb.innerHTML = `Not yet. <span class="hint">${part}That’s ${MISS_LIMIT} missed in a row, so let’s work through this one step by step.</span>`;
+          runGuide(P, box.querySelector("#guide"));
+          return;
+        }
+        const left = MISS_LIMIT - missesInRow;
+        fb.innerHTML = `Not yet. <span class="hint">${part}What would you like to do?</span>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="chooseSteps">Work through it step by step</button>
+            <button class="btn alt" id="chooseNew">Try another problem</button></div>
+          ${left === 1 ? `<p class="note" style="font-weight:400;margin:8px 0 0">Heads up: if you miss the next one too, you’ll work through it step by step.</p>` : ""}`;
+        box.querySelector("#chooseSteps").onclick = () => {
+          missesInRow = 0;
+          fb.innerHTML = `Not yet. <span class="hint">${part}Let’s work through it step by step.</span>`;
+          runGuide(P, box.querySelector("#guide"));
+        };
+        box.querySelector("#chooseNew").onclick = () => nextProblem();
+        box.querySelector("#chooseSteps").focus();
       }
     };
     btn.onclick = check;
@@ -1289,7 +1310,7 @@ function showLevel(i){
   }
 
   function finishProblem(clean){
-    if(clean) streak++;                 // a running total: a miss no longer resets the count
+    if(clean){ streak++; missesInRow = 0; }                 // a running total: a miss no longer resets the count
     drawMeter();
     const work = app.querySelector("#problem");
     if(streak >= N){
