@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solving Equations Lab</title>
+<!--
+  ===================================================================
+  MR. JACKSON — SOLVING EQUATIONS LAB
+  Activity id: solving-equations-lab
+  Tabs: Absolute Value (built). U-Substitution and Extraneous
+  Solutions will be added as new entries in TOPICS.
+  Each tab has its own levels; Level 1 of every tab is open, and
+  later levels unlock within that tab.
+  Self-contained: one file, no build step. Hosted on GitHub Pages,
+  embedded in Canvas via iframe.
+  ===================================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#00274C; --navy-2:#1B3A5C; --maize:#FFCB05; --maize-soft:#FFF4C2;
+    --ink:#1A1F2B; --paper:#FFFFFF; --mist:#EEF2F7; --line:#C9D3E0;
+    --good:#1E7B45; --good-soft:#DDF3E6; --bad:#B3261E; --bad-soft:#FBE3E1;
+    --font:"Atkinson Hyperlegible","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);font-size:18px;line-height:1.5}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--maize);outline-offset:2px}
+  [hidden]{display:none!important}
+
+  header{background:var(--navy);color:#fff;padding:18px 20px 0;border-bottom:5px solid var(--maize)}
+  header h1{margin:0;font-size:1.6rem;line-height:1.2}
+  header p{margin:4px 0 14px;color:#D6E0EC;font-size:1rem}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap}
+  .tab{background:transparent;color:#D6E0EC;border:0;padding:10px 16px;border-radius:8px 8px 0 0}
+  .tab:hover{color:#fff}
+  .tab[aria-selected="true"]{background:var(--paper);color:var(--navy);font-weight:700}
+
+  main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+  .teacher-flag{background:var(--maize);color:var(--navy);font-weight:700;padding:6px 20px;font-size:.95rem}
+
+  /* Level map */
+  .levels{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .level-btn{width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+    border:2px solid var(--navy);background:var(--paper);color:var(--navy);border-radius:10px;padding:14px 16px}
+  .level-btn:hover:not(:disabled){background:var(--mist)}
+  .level-btn:disabled{border-color:var(--line);background:var(--mist);color:#5F6B7E;cursor:not-allowed}
+  .level-btn.done{border-color:var(--maize);box-shadow:inset 6px 0 0 var(--maize)}
+  .badge{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--navy);color:#fff}
+  .level-btn:disabled .badge{background:var(--line);color:#5F6B7E}
+  .level-btn.done .badge{background:var(--maize);color:var(--navy)}
+  .level-name{font-weight:700}
+  .level-sub{font-size:.92rem;opacity:.9}
+  .map-intro{margin:0 0 14px}
+
+  /* Level view */
+  .back{background:none;border:0;color:var(--navy);padding:0;margin-bottom:10px;text-decoration:underline}
+  h2{color:var(--navy);margin:0 0 6px;font-size:1.4rem}
+  .intro{margin:0 0 16px}
+  details.example{border:2px solid var(--navy);border-radius:10px;margin-bottom:20px;overflow:hidden}
+  details.example summary{background:var(--navy);color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}
+  .ex-prompt{padding:12px 14px 0;font-weight:700;font-size:1.15rem}
+  .ex-grid{display:grid;grid-template-columns:1fr 1fr;margin:12px 14px 14px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .ex-grid .h{background:var(--mist);font-weight:700;padding:6px 10px;font-size:.9rem;color:var(--navy)}
+  .ex-grid .w{padding:8px 10px;border-top:1px solid var(--line);font-size:1.1rem}
+  .ex-grid .n{padding:8px 10px;border-top:1px solid var(--line);background:var(--maize-soft);font-size:.95rem}
+
+  .card{border:2px solid var(--line);border-radius:10px;padding:16px}
+  .meter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;font-size:.95rem;color:var(--navy)}
+  .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--navy)}
+  .dot.on{background:var(--maize);border-color:var(--maize)}
+  .prompt{font-size:1.5rem;margin:0 0 6px;font-weight:700;color:var(--navy)}
+  .directions{margin:0 0 12px;font-size:1rem}
+  .math{white-space:nowrap}
+
+  .solset{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  .setlab{font-weight:700;color:var(--navy)}
+  .braces{display:inline-flex;align-items:center;gap:4px;font-size:2.2rem;line-height:1;color:var(--navy)}
+  input.ans{border:2px solid var(--navy);border-radius:6px;padding:6px 10px;background:#fff;font-size:1.2rem;min-width:0}
+  input.ans:disabled{background:var(--mist);color:var(--ink);border-color:var(--line)}
+  input.set{width:12rem;max-width:58vw;text-align:center}
+  input.eq{width:13rem;max-width:80vw}
+  input.short{width:9rem;max-width:60vw}
+
+  .btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700}
+  .btn:hover{background:var(--navy-2)}
+  .btn.alt{background:var(--paper);color:var(--navy);border:2px solid var(--navy)}
+  .btn.go{background:var(--maize);color:var(--navy)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .feedback{min-height:1.5em;margin-top:8px;font-weight:700}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .hint{font-weight:400;color:var(--ink)}
+
+  /* Guided walkthrough */
+  .guide{margin-top:16px;border-top:2px solid var(--line);padding-top:12px}
+  .guide-title{font-weight:700;color:var(--navy);font-size:1.15rem;margin:0 0 4px}
+  .step{margin:12px 0;padding:10px 12px;border-left:4px solid var(--line);background:#fff}
+  .step.ok{border-left-color:var(--good)}
+  .step.info{border-left-color:var(--maize);background:var(--maize-soft)}
+  .step-label{font-weight:700;color:var(--navy);margin-bottom:6px}
+  .show{font-size:1.35rem;margin:4px 0 8px}
+  .or{font-weight:700;color:#556}
+  .subhead{margin:18px 0 0;font-weight:700;color:var(--navy);font-size:1.1rem}
+
+  /* Look inside: an answer box between absolute value bars */
+  .li-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:1.5rem}
+  .absbox{display:inline-flex;align-items:center;border-left:4px solid var(--ink);border-right:4px solid var(--ink);padding:6px 8px}
+  .absbox input.ans{width:9rem;max-width:50vw;text-align:center;border-style:dashed;background:var(--maize-soft)}
+
+  /* U-substitution: fractions, square roots, factor boxes, FOIL check */
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.8em;line-height:1.1;margin:0 .1em}
+  .fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+  /* Square root: the check mark (SVG) and the bar over the inside are drawn as one joined stroke */
+  .sqrt{display:inline-block;position:relative;padding-left:.6em;white-space:nowrap;margin-left:.05em;line-height:1.15}
+  .sqrt svg{position:absolute;left:0;top:.04em;width:.6em;height:calc(100% - .04em);overflow:visible}
+  .sqrt path{fill:none;stroke:currentColor;stroke-width:.08em;stroke-linejoin:round;stroke-linecap:butt;vector-effect:non-scaling-stroke}
+  .sqrt .rc{display:inline-block;border-top:.08em solid currentColor;padding:.1em .12em .04em .08em;line-height:1.15}
+  .usub-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:1.25rem}
+  .usub-row input.ans{width:9rem;max-width:42vw}
+  .factors{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:1.5rem}
+  .factors input.ans{width:7.5rem;max-width:30vw;text-align:center}
+  .tool{background:var(--mist);color:var(--navy);border:2px solid var(--navy);border-radius:6px;padding:4px 10px;font-weight:700}
+  .tip{font-size:.9rem;color:#556;margin-top:4px}
+  .foil{margin-top:12px;border-top:2px solid var(--line);padding-top:10px}
+  .foil h4{margin:0 0 6px;font-size:1rem;color:var(--navy)}
+  .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .col{border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:8px;padding:4px;text-align:center;background:var(--mist)}
+  .col .L{font-weight:700;font-size:1.2rem;color:var(--navy)}
+  .col .w{font-size:.8rem;color:#556}
+  .col .r{font-weight:700;min-height:1.5em}
+  .sum{margin-top:8px;display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;font-size:1.05rem}
+  .sum .k{font-weight:700;color:#556}
+  .t{border-radius:4px;padding:0 .15em}
+  .t.ok{background:var(--good-soft);color:var(--good)}
+  .t.no{background:var(--bad-soft);color:var(--bad);text-decoration:underline wavy;text-underline-offset:4px}
+  .feedback ul{margin:4px 0 0 1.1rem;padding:0;font-weight:400;color:var(--ink)}
+  .tag{font-weight:700;color:var(--navy)}
+
+  /* Exponent-box math field (from the level-up template) */
+  .mathfield{display:inline-flex;align-items:flex-start;border:2px solid var(--navy);border-radius:6px;padding:6px 8px;background:#fff;min-width:14rem;max-width:90vw;cursor:text}
+  .mathfield input{border:0;outline:0;font:inherit;font-size:1.2rem;padding:0;min-width:1ch;background:transparent}
+  .mathfield input.exp{font-size:.85rem;margin-top:-4px;border-bottom:2px dashed var(--maize);background:var(--maize-soft);min-width:1.5ch}
+  .mathfield input:focus{background:var(--mist)}
+  .mathfield input.exp:focus{background:var(--maize)}
+  .mathfield input:disabled{background:transparent}
+
+  .win{background:var(--maize-soft);border:2px solid var(--maize);border-radius:10px;padding:16px;margin-top:16px}
+
+  /* Teacher tab */
+  .teacher input[type=password]{font:inherit;padding:8px 10px;border:2px solid var(--navy);border-radius:6px}
+  .note{color:#556;font-size:.95rem}
+
+  @media (max-width:600px){
+    .ex-grid{grid-template-columns:1fr}
+    .ex-grid .h:nth-child(2){display:none}
+    .prompt{font-size:1.3rem}
+    .li-row{font-size:1.25rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Solving Equations Lab</h1>
+  <p id="subtitle">Pick a tab, then finish each level to unlock the next one in that tab.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</header>
+<div id="teacherFlag" class="teacher-flag" hidden>Teacher mode: every level is unlocked on this device.</div>
+<main id="app"></main>
+
+<script>
+(function(){
+"use strict";
+
+/* =================================================================
+   ACTIVITY SETTINGS
+   ================================================================= */
+const ACTIVITY = {
+  id: "solving-equations-lab"   // correct-in-a-row is set per tab in TOPICS
+};
+
+/* =================================================================
+   HELPERS: numbers, formatting, parsing
+   ================================================================= */
+const rint = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const sgn  = () => Math.random() < .5 ? 1 : -1;
+const MINUS = "−";
+const close = (x,y) => Math.abs(x-y) < 1e-9;
+const isInt = x => close(x, Math.round(x));
+/* Level 2 rule: integers, tenths, or quarters (.25/.75) — no rounding */
+function isNice(x){
+  const h = Math.round(x*100);
+  if(!close(x*100, h)) return false;
+  return h % 10 === 0 || Math.abs(h % 100) === 25 || Math.abs(h % 100) === 75;
+}
+function num(n){
+  const r = Math.round(n*1e6)/1e6;
+  return (r < 0 ? MINUS : "") + String(Math.abs(r));
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const it = v => `<i>${v}</i>`;                       // variables in italics
+/* a clean square root over any inside (HTML) */
+const RAD_SVG = `<svg viewBox="0 0 12 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.4 15.2 L2.9 13.6 L6.6 25.4 L11.6 0 L13.2 0"/></svg>`;
+const rad = s => `<span class="sqrt" role="img" aria-label="square root of ${plainText(s)}">${RAD_SVG}<span class="rc">${s}</span></span>`;
+function plainText(h){ return String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/"/g, ""); }
+/* m·v + k as text, e.g. 2x − 5, −3x + 4, x */
+function lin(m, k, v){
+  v = v || "x";
+  const head = m === 1 ? it(v) : m === -1 ? MINUS + it(v) : num(m) + it(v);
+  if(k === 0) return head;
+  return `${head} ${k < 0 ? MINUS : "+"} ${num(Math.abs(k))}`;
+}
+const bars = s => `|${s}|`;
+const pm = d => d < 0 ? `${MINUS} ${num(-d)}` : `+ ${num(d)}`;
+function setText(arr){
+  if(!arr.length) return "{ }";
+  return "{" + [...arr].sort((a,b)=>a-b).map(num).join(", ") + "}";
+}
+
+/* clean what a student typed */
+function clean(s){
+  return String(s).replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/[·×*]/g,"").toLowerCase();
+}
+/* one number: integer, decimal, or fraction */
+function parseNum(t){
+  t = clean(t).replace(/^[a-z]=/,"");
+  let m = t.match(/^([+-]?)(\d+\.?\d*|\.\d+)$/);
+  if(m) return (m[1]==="-"?-1:1)*parseFloat(m[2]);
+  m = t.match(/^([+-]?)(\d+)\/(\d+)$/);
+  if(m && +m[3] !== 0) return (m[1]==="-"?-1:1)*(+m[2])/(+m[3]);
+  return null;
+}
+const NONE_RE = /^(no(solutions?)?|none|nosolutions?|ø|∅|\{\}|emptyset|empty|null)$/;
+/* a list of numbers like "5, -3" or "±7". [] = no solution. null = can't read. */
+function parseList(raw){
+  let t = clean(raw).replace(/^\{/,"").replace(/\}$/,"");
+  if(t === "" || NONE_RE.test(t)) return [];
+  const pmm = t.match(/^(?:±|\+-|\+\/-|-\+)(.+)$/);
+  if(pmm){ const n = parseNum(pmm[1]); return n === null ? null : [n, -n]; }
+  const parts = t.split(/,|;|and|or/).filter(p => p !== "");
+  const out = [];
+  for(const p of parts){ const n = parseNum(p); if(n === null) return null; out.push(n); }
+  return out;
+}
+const uniq = arr => arr.filter((x,i) => arr.findIndex(y => close(x,y)) === i);
+function sameSet(a, b){
+  a = uniq(a); b = uniq(b);
+  return a.length === b.length && a.every(x => b.some(y => close(x,y)));
+}
+/* one side of a linear equation in variable v → [coef, const] */
+function parseSide(s, v){
+  if(!s) return null;
+  if(/^\(.*\)$/.test(s)) s = s.slice(1,-1);
+  const parts = s.match(/[+-]?[^+-]+/g);
+  if(!parts || parts.join("") !== s) return null;
+  let c = 0, k = 0;
+  for(const p of parts){
+    const re = new RegExp(`^([+-]?)((?:\\d+\\.?\\d*|\\.\\d+)(?:\\/\\d+)?)?(${v})?(?:\\/(\\d+))?$`);
+    const m = p.match(re);
+    if(!m || (!m[2] && !m[3])) return null;
+    if(m[4] && !m[3]) return null;
+    let n = m[2] ? parseNum(m[2]) : 1;
+    if(n === null) return null;
+    if(m[4]){ if(+m[4] === 0) return null; n = n / +m[4]; }      // x/3
+    if(m[1] === "-") n = -n;
+    if(m[3]) c += n; else k += n;
+  }
+  return [c, k];
+}
+function parseEq(raw, v){
+  const t = clean(raw);
+  const sides = t.split("=");
+  if(sides.length !== 2) return null;
+  const L = parseSide(sides[0], v), R = parseSide(sides[1], v);
+  return L && R ? {L, R} : null;
+}
+const sideIs = (S, c, k) => close(S[0], c) && close(S[1], k);
+/* does the typed equation say (c·v + k) = val, with the sides in either order? */
+function eqIs(p, c, k, val){
+  if(!p) return false;
+  return (sideIs(p.L, c, k) && sideIs(p.R, 0, val)) || (sideIs(p.R, c, k) && sideIs(p.L, 0, val));
+}
+/* "x = 4", "4 = x", or just "4" */
+function readValue(raw, v){
+  const n = parseNum(raw);
+  if(n !== null && !/[a-z]/.test(clean(raw))) return n;
+  const p = parseEq(raw, v);
+  if(!p) return null;
+  if(sideIs(p.L,1,0) && close(p.R[0],0)) return p.R[1];
+  if(sideIs(p.R,1,0) && close(p.L[0],0)) return p.L[1];
+  return null;
+}
+
+/* =================================================================
+   ABSOLUTE VALUE PROBLEMS
+   A problem: { A, D, E (outer: A|mx + k| + D = E, or A = null),
+                m, k (inside), U (what the absolute value equals),
+                sols (solution list) }
+   kind: "two" | "one" (U = 0) | "none" (U < 0)
+   ================================================================= */
+function solsFor(m, k, U){
+  if(U < 0) return [];
+  if(U === 0) return [-k/m];
+  return [(-U - k)/m, (U - k)/m].sort((a,b)=>a-b);
+}
+function genLevel1(kind){
+  for(let tries = 0; tries < 5000; tries++){
+    const m = sgn()*rint(2,6);
+    let k, U;
+    if(kind === "one"){ const x0 = sgn()*rint(1,8); k = -m*x0; U = 0; }
+    else { k = sgn()*rint(1,12); U = kind === "none" ? -rint(1,12) : rint(1,20); }
+    const sols = solsFor(m, k, U);
+    if(!sols.every(isInt)) continue;
+    return {A:null, m, k, U, sols, kind};
+  }
+}
+function genLevel2(kind){
+  for(let tries = 0; tries < 5000; tries++){
+    const A = rint(2,5), m = sgn()*rint(2,5), k = sgn()*rint(1,12), D = sgn()*rint(1,15);
+    const U = kind === "one" ? 0 : kind === "none" ? -rint(1,8) : rint(1,12);
+    const E = A*U + D;
+    const sols = solsFor(m, k, U);
+    if(!sols.every(isNice)) continue;
+    return {A, D, E, m, k, U, sols, kind};
+  }
+}
+function eqText(P){
+  const inside = bars(lin(P.m, P.k));
+  if(P.A === null) return `${inside} = ${num(P.U)}`;
+  return `${P.A}${inside} ${pm(P.D)} = ${num(P.E)}`;
+}
+
+/* The guided steps for a missed problem.
+   Each step is {type:"info", html} or {type:"input", ...}. */
+function guidedSteps(P){
+  const S = [];
+  const inside = lin(P.m, P.k), U = P.U;
+  if(P.A !== null){
+    const target = P.E - P.D;
+    S.push({type:"info", html:
+      `<div class="step-label">U-substitution</div>
+       Let ${it("u")} = ${bars(inside)}. Then the equation becomes
+       <div class="show math">${P.A}${it("u")} ${pm(P.D)} = ${num(P.E)}</div>`});
+    S.push({type:"input",
+      label:`${P.D > 0 ? "Subtract" : "Add"} ${num(Math.abs(P.D))} ${P.D > 0 ? "from" : "to"} both sides. Type the new equation.`,
+      fields:`<input class="ans eq" data-f="0" aria-label="New equation in u" placeholder="${P.A}u = ?">`,
+      check(v){
+        const p = parseEq(v[0], "u");
+        if(eqIs(p, P.A, 0, target)) return true;
+        if(eqIs(p, P.A, 0, P.E + P.D)) return `Check the sign. To undo ${pm(P.D)}, ${P.D > 0 ? "subtract" : "add"} ${num(Math.abs(P.D))}.`;
+        if(!p) return `Type an equation, like ${P.A}u = 12.`;
+        return `Keep ${P.A}${it("u")} on one side. On the other side, find ${num(P.E)} ${P.D > 0 ? MINUS : "+"} ${num(Math.abs(P.D))}.`;
+      }});
+    S.push({type:"input",
+      label:`Divide both sides by ${P.A}. Type ${it("u")} = ___.`,
+      fields:`<input class="ans short" data-f="0" aria-label="Value of u" placeholder="u = ?">`,
+      check(v){
+        const n = readValue(v[0], "u");
+        if(n !== null && close(n, U)) return true;
+        return `${num(target)} ÷ ${P.A} = ?`;
+      }});
+    S.push({type:"info", html:
+      `<div class="step-label">Put ${bars(inside)} back in for ${it("u")}</div>
+       <div class="show math">${bars(inside)} = ${num(U)}</div>`});
+  }
+
+  /* Look inside */
+  const liAns = U > 0 ? [U, -U] : U === 0 ? [0] : [];
+  S.push({type:"input", kind:"look",
+    label:`Look inside. What number${U === 0 ? "" : "s"} could go inside the absolute value bars to make this true?
+      ${U > 0 ? "Type both, separated by a comma." : ""}${U < 0 ? "If no number works, type <b>none</b>." : ""}`,
+    fields:`<div class="show math">${bars(inside)} = ${num(U)}</div>
+      <div class="li-row"><span class="absbox"><input class="ans" data-f="0" aria-label="Numbers inside the absolute value bars"></span><span class="math">= ${num(U)}</span></div>`,
+    check(v){
+      const L = parseList(v[0]);
+      if(L === null) return `Type numbers separated by a comma, like 4, ${MINUS}4.`;
+      if(sameSet(L, liAns)) return true;
+      if(U < 0) return `Try one: ${bars(num(-U))} = ${num(-U)} and ${bars(num(U))} = ${num(-U)}. Absolute value is a distance from 0, so it can never be negative. If no number works, type none.`;
+      if(U === 0) return `Only one number is 0 units from 0.`;
+      const L2 = uniq(L);
+      if(L2.length === 1 && (close(L2[0],U) || close(L2[0],-U)))
+        return `${num(L2[0])} works. What other number has an absolute value of ${num(U)}?`;
+      return `Which numbers are ${num(U)} units from 0? Type both.`;
+    }});
+
+  if(U < 0){
+    S.push({type:"info", html:`No number has an absolute value of ${num(U)}. This equation has <b>no solution</b>.`});
+  } else {
+    /* Set the inside equal to each number */
+    const vals = U === 0 ? [0] : [-U, U];
+    S.push({type:"input",
+      label: U === 0 ? `Set the inside, ${inside}, equal to that number. Type the equation.`
+                     : `Set the inside, ${inside}, equal to each number. Type both equations.`,
+      fields: U === 0 ? `<input class="ans eq" data-f="0" aria-label="Equation">`
+        : `<div class="row"><input class="ans eq" data-f="0" aria-label="First equation"><span class="or">or</span><input class="ans eq" data-f="1" aria-label="Second equation"></div>`,
+      check(v){
+        const ps = v.map(s => parseEq(s, "x"));
+        if(ps.some(p => !p)) return `Type an equation in each box, like ${inside} = ${num(vals[0])}.`;
+        const hit = ps.map(p => vals.findIndex(val => eqIs(p, P.m, P.k, val)));
+        if(hit.every(h => h >= 0) && new Set(hit).size === vals.length) return true;
+        if(hit.every(h => h >= 0)) return `You wrote the same equation twice. Use each number once.`;
+        return `Keep the inside, ${inside}, exactly as it is on one side. Put one of your numbers on the other side.`;
+      }});
+    /* Solve each linear equation, step by step */
+    vals.forEach(val => {
+      const right = val - P.k, x = right / P.m;
+      S.push({type:"info", html:`<div class="subhead">Solve <span class="math">${inside} = ${num(val)}</span></div>`, plain:true});
+      if(P.k !== 0){
+        S.push({type:"input",
+          label:`${P.k > 0 ? "Subtract" : "Add"} ${num(Math.abs(P.k))} ${P.k > 0 ? "from" : "to"} both sides. Type the new equation.`,
+          fields:`<input class="ans eq" data-f="0" aria-label="New equation">`,
+          check(v){
+            const p = parseEq(v[0], "x");
+            if(eqIs(p, P.m, 0, right)) return true;
+            if(eqIs(p, P.m, 0, val + P.k)) return `Check the sign. To undo ${pm(P.k)}, ${P.k > 0 ? "subtract" : "add"} ${num(Math.abs(P.k))}.`;
+            if(!p) return `Type an equation, like ${num(P.m)}x = 6.`;
+            return `Keep ${lin(P.m,0)} on one side. On the other side, find ${num(val)} ${P.k > 0 ? MINUS : "+"} ${num(Math.abs(P.k))}.`;
+          }});
+      }
+      S.push({type:"input",
+        label:`Divide both sides by ${num(P.m)}. Type ${it("x")} = ___.`,
+        fields:`<input class="ans short" data-f="0" aria-label="Value of x" placeholder="x = ?">`,
+        check(v){
+          const n = readValue(v[0], "x");
+          if(n !== null && close(n, x)) return true;
+          if(n !== null && close(n, -x)) return `Check the sign. ${num(right)} ÷ (${num(P.m)}) = ?`;
+          return `${num(right)} ÷ (${num(P.m)}) = ?${isInt(x) ? "" : " A decimal or a fraction is fine."}`;
+        }});
+    });
+  }
+
+  S.push({type:"input", kind:"final",
+    label:`Write the solution set. ${P.sols.length === 0 ? "If there is no solution, type no solution or leave it blank." : ""}`,
+    fields:`<div class="solset"><span class="braces">{<input class="ans set" data-f="0" aria-label="Solution set">}</span></div>`,
+    allowBlank:true,
+    check(v){
+      const L = parseList(v[0]);
+      if(L === null) return `Type the solutions separated by a comma.`;
+      if(sameSet(L, P.sols)) return true;
+      return P.sols.length === 0 ? `There is no solution. Type no solution or leave it blank.`
+        : `Use the ${P.sols.length === 1 ? "solution" : "solutions"} you found above.`;
+    }});
+  return S;
+}
+
+const absExample1 = {
+  prompt:`Solve ${bars(lin(2,-3))} = 7`,
+  rows:[
+    {work:`${bars(lin(2,-3))} = 7`, note:"Look inside: what numbers have an absolute value of 7?"},
+    {work:`${bars("&nbsp;7&nbsp;")} = 7 and ${bars(`&nbsp;${MINUS}7&nbsp;`)} = 7`, note:"Both 7 and −7 are 7 units from 0, so the inside can be either one."},
+    {work:`${lin(2,-3)} = ${MINUS}7 &nbsp;or&nbsp; ${lin(2,-3)} = 7`, note:"Set the inside equal to each number. Now you have two linear equations."},
+    {work:`${lin(2,0)} = ${MINUS}4 &nbsp;or&nbsp; ${lin(2,0)} = 10`, note:"Add 3 to both sides of each equation."},
+    {work:`${it("x")} = ${MINUS}2 &nbsp;or&nbsp; ${it("x")} = 5`, note:"Divide both sides by 2."},
+    {work:`{${MINUS}2, 5}`, note:"Write both answers in the solution set. Check: |2(5) − 3| = |7| = 7 ✓"}
+  ]
+};
+const absExample2 = {
+  prompt:`Solve 3${bars(lin(2,-5))} + 7 = 28`,
+  rows:[
+    {work:`Let ${it("u")} = ${bars(lin(2,-5))}`, note:"U-substitution: replace the whole absolute value with u."},
+    {work:`3${it("u")} + 7 = 28`, note:"Now it’s a two-step equation."},
+    {work:`3${it("u")} = 21`, note:"Subtract 7 from both sides."},
+    {work:`${it("u")} = 7`, note:"Divide both sides by 3."},
+    {work:`${bars(lin(2,-5))} = 7`, note:"Put the absolute value back in for u. Now look inside."},
+    {work:`${lin(2,-5)} = ${MINUS}7 &nbsp;or&nbsp; ${lin(2,-5)} = 7`, note:"The inside can be −7 or 7."},
+    {work:`${lin(2,0)} = ${MINUS}2 &nbsp;or&nbsp; ${lin(2,0)} = 12`, note:"Add 5 to both sides."},
+    {work:`${it("x")} = ${MINUS}1 &nbsp;or&nbsp; ${it("x")} = 6`, note:"Divide both sides by 2."},
+    {work:`{${MINUS}1, 6}`, note:"Solution set. If u came out negative, there would be no solution."}
+  ]
+};
+
+/* =================================================================
+   U-SUBSTITUTION (quadratic form)
+   P = { lvl, ic, k   — the repeated expression is ic·g + k, g = x or √x
+         a (Level 2 denominator), vtok ("x", or "r" for √x)
+         r1, r2       — the u solutions, B, C — u² + Bu + C = 0
+         sols, prompt }
+   ================================================================= */
+const sq = s => `${s}<sup>2</sup>`;
+const fracX = a => `<span class="fr"><span>${it("x")}</span><span>${a}</span></span>`;
+const rootX = () => rad(it("x"));
+function insideHTML(P){
+  if(P.lvl === 1) return lin(1, P.k);
+  if(P.lvl === 2) return `${fracX(P.a)} ${pm(P.k)}`;
+  return `${rootX()} ${pm(P.k)}`;
+}
+/* "+ 2u", "− u", "− 3(x − 5)" */
+function coefTerm(B, body){ const n = Math.abs(B); return `${B < 0 ? MINUS : "+"} ${n === 1 ? "" : n}${body}`; }
+const quadU = (B, C) => `${sq(it("u"))} ${coefTerm(B, it("u"))} ${pm(C)}`;
+
+function genUsub(lvl){
+  for(let tries = 0; tries < 5000; tries++){
+    let k, a = null, r1, r2, sols;
+    if(lvl === 3){
+      k = sgn()*rint(1,6);
+      const s1 = rint(1,9), s2 = rint(1,9);          // √x values: always positive, so no rejected values here
+      if(s1 === s2) continue;
+      r1 = s1 + k; r2 = s2 + k;
+      if(Math.abs(r1) > 12 || Math.abs(r2) > 12) continue;
+      sols = [s1*s1, s2*s2];
+    } else {
+      r1 = sgn()*rint(1,8); r2 = sgn()*rint(1,8);
+      if(lvl === 1){ k = sgn()*rint(1,9); sols = [r1 - k, r2 - k]; }
+      else { a = rint(2,5); k = sgn()*rint(1,6); sols = [a*(r1 - k), a*(r2 - k)]; }
+    }
+    if(r1 === r2 || r1 === 0 || r2 === 0 || r1 + r2 === 0) continue;   // two different u's, a middle term and a constant
+    const P = { lvl, k, a, ic: lvl === 2 ? 1/a : 1, vtok: lvl === 3 ? "r" : "x",
+      r1: Math.min(r1,r2), r2: Math.max(r1,r2), B: -(r1 + r2), C: r1*r2,
+      sols: sols.sort((p,q) => p - q) };
+    const g = `(${insideHTML(P)})`;
+    P.prompt = `${sq(g)} ${coefTerm(P.B, g)} ${pm(P.C)} = 0`;
+    return P;
+  }
+}
+
+/* √x typed as √x, √(x), sqrt(x), or sqrtx becomes the token r */
+const normRoot = raw => clean(raw).replace(/(sqrt|√|rt)\(?x\)?/g, "r");
+function innerRead(P, raw){
+  const t = P.lvl === 3 ? normRoot(raw) : clean(raw);
+  return parseSide(t, P.vtok);
+}
+const isInside = (P, S) => !!S && close(S[0], P.ic) && close(S[1], P.k);
+
+/* u² + Bu + C = 0 typed by the student → [u², u, constant] of (left − right) */
+/* a quadratic equation in variable v typed by the student → {L, R, d}
+   each as [v², v, constant]; d = L − R. A missing "= 0" is allowed. */
+function parseQuadV(raw, v){
+  const t = clean(raw).replace(/²/g, "^2").replace(/\^\((\d+)\)/g, "^$1");
+  const sides = t.split("=");
+  if(sides.length > 2) return null;
+  const re = new RegExp(`^([+-]?)(\\d+\\.?\\d*|\\.\\d+)?(${v}(\\^2)?)?$`);
+  const side = s => {
+    if(!s) return null;
+    const parts = s.match(/[+-]?[^+-]+/g);
+    if(!parts || parts.join("") !== s) return null;
+    const c = [0,0,0];
+    for(const p of parts){
+      const m = p.match(re);
+      if(!m || (!m[2] && !m[3])) return null;
+      let n = m[2] ? parseFloat(m[2]) : 1;
+      if(m[1] === "-") n = -n;
+      c[m[3] ? (m[4] ? 0 : 1) : 2] += n;
+    }
+    return c;
+  };
+  const L = side(sides[0]), R = sides.length === 2 ? side(sides[1]) : [0,0,0];
+  if(!L || !R) return null;
+  return {L, R, d: L.map((x,i) => x - R[i])};
+}
+const parseQuadU = raw => { const q = parseQuadV(raw, "u"); return q && q.d; };
+const sameOrNeg = (q, T) => T.every((t,i) => close(q[i], t)) || T.every((t,i) => close(q[i], -t));
+
+/* ---- factoring helpers (same approach as the Factoring Challenge) ---- */
+function parseFactorU(raw, v){
+  v = v || "u";
+  let s = clean(raw);
+  if(/^\(.*\)$/.test(s)) s = s.slice(1,-1);
+  if(!s) return {msg:"Type both factors."};
+  const parts = s.match(/[+-]?[^+-]+/g);
+  if(!parts || parts.join("") !== s) return {msg:`Use only numbers, ${v}, +, and −.`};
+  const terms = [], re = new RegExp(`^([+-]?)(\\d*)(${v}?)$`);
+  for(const t of parts){
+    const m = t.match(re);
+    if(!m || (!m[2] && !m[3])) return {msg:`“${esc(t.replace(/-/g,MINUS))}” isn’t a term I can read. Try something like ${v} + 3.`};
+    terms.push([(m[1] === "-" ? -1 : 1)*(m[2] === "" ? 1 : +m[2]), m[3] ? 1 : 0]);
+  }
+  if(terms.length !== 2 || terms[0][1] === terms[1][1]) return {msg:`Each factor needs a ${v} term and a number, like ${v} + 3.`};
+  const ut = terms.find(t => t[1] === 1), ct = terms.find(t => t[1] === 0);
+  return {terms, f:[ut[0], ct[0]]};
+}
+const mulF = (f,g) => [f[0]*g[0], f[0]*g[1] + f[1]*g[0], f[1]*g[1]];
+function monoU(c, p, v){
+  if(p === 0) return num(c);
+  const co = c === 1 ? "" : c === -1 ? MINUS : num(c);
+  return co + it(v || "u") + (p === 2 ? "<sup>2</sup>" : "");
+}
+const parU = (c,p,v) => c < 0 ? `(${monoU(c,p,v)})` : monoU(c,p,v);
+/* terms [[c,p],...] joined with signs; marks color each term */
+function seqU(terms, keepZero, marks, v){
+  let out = "", first = true;
+  terms.forEach(([c,p], i) => {
+    if(c === 0 && !keepZero) return;
+    const body = first ? monoU(c,p,v) : monoU(Math.abs(c),p,v);
+    const t = `<span class="t ${marks ? marks[i] : ""}">${body}</span>`;
+    out += first ? t : ` ${c < 0 ? MINUS : "+"} ${t}`;
+    first = false;
+  });
+  return out || "0";
+}
+const polyU = c => [[c[0],2],[c[1],1],[c[2],0]];
+function renderFoil(div, P, marks, vr){
+  vr = vr || "u";
+  const box = div.querySelector(".foil");
+  const [i1, i2] = div.querySelectorAll("input[data-f]");
+  const a = parseFactorU(i1.value, vr), b = parseFactorU(i2.value, vr);
+  const T = [1, P.B, P.C];
+  let cols = "", sum;
+  if(a.terms && b.terms){
+    const [a1,a2] = a.terms, [b1,b2] = b.terms;
+    const pairs = [["F","First",a1,b1],["O","Outer",a1,b2],["I","Inner",a2,b1],["L","Last",a2,b2]];
+    cols = pairs.map(([L,w,u,v]) => `<div class="col"><div class="L">${L}</div><div class="w">${w}</div>
+      <div>${parU(u[0],u[1],vr)} · ${parU(v[0],v[1],vr)}</div><div class="r">= ${monoU(u[0]*v[0], u[1]+v[1], vr)}</div></div>`).join("");
+    sum = `<span class="k">Your product:</span><span>${seqU(polyU(mulF(a.f,b.f)), true, marks, vr)}</span>`;
+  } else {
+    sum = `<span class="k">Your product:</span><span class="note">${a.msg && !a.terms ? a.msg : b.msg || "Type both factors to see them multiplied."}</span>`;
+  }
+  box.innerHTML = `<h4>Multiply your factors to check</h4><div class="cols">${cols}</div>
+    <div class="sum">${sum}<span class="k">Target:</span><span>${seqU(polyU(T), false, null, vr)}</span></div>`;
+}
+/* the guided factoring step for v² + Bv + C = 0 (P.B, P.C) */
+function factorStep(P, v){
+  return {type:"input",
+    label:`Factor ${seqU(polyU([1, P.B, P.C]), false, null, v)} = 0.`,
+    fields:`<div class="factors">(<input class="ans" data-f="0" aria-label="First factor">)(<input class="ans" data-f="1" aria-label="Second factor">)<span>&nbsp;= 0</span></div>
+      <div class="tip">Type each factor like ${v} + 3 or ${v} − 5. Look for two numbers that multiply to ${num(P.C)} and add to ${num(P.B)}.</div>
+      <div class="foil" hidden></div>`,
+    mount(div){
+      div.addEventListener("input", () => { const f = div.querySelector(".foil"); if(!f.hidden) renderFoil(div, P, null, v); });
+    },
+    check(vals, div){
+      const a = parseFactorU(vals[0], v), b = parseFactorU(vals[1], v);
+      if(!a.terms || !b.terms) return a.msg && !a.terms ? a.msg : b.msg;
+      const T = [1, P.B, P.C], Pr = mulF(a.f, b.f);
+      if(Pr.every((x,i) => x === T[i])) return true;
+      const f = div.querySelector(".foil"); f.hidden = false;
+      renderFoil(div, P, [0,1,2].map(i => Pr[i] === T[i] ? "ok" : "no"), v);
+      return `Here’s what to check:<ul>${factorIssues(Pr, T, v).map(x => `<li>${x}</li>`).join("")}</ul>`;
+    }};
+}
+function factorIssues(Pr, T, v){
+  const out = [];
+  if(Pr[2] !== T[2]){
+    const tip = Pr[2] === -T[2]
+      ? (T[2] < 0 ? "The last term is negative, so the signs must be different: one factor gets +, the other gets −."
+                  : "The last term is positive, so both factors need the same sign.")
+      : `Find two numbers that multiply to <b>${num(T[2])}</b>.`;
+    out.push(`<span class="tag">L</span> Your last terms multiply to <b>${num(Pr[2])}</b>, but the last term is <b>${num(T[2])}</b>. ${tip}`);
+  }
+  if(Pr[1] !== T[1]){
+    const tip = (Pr[2] === T[2] && Pr[1] === -T[1])
+      ? "Your numbers multiply correctly, but their signs are flipped. Change the sign in each factor."
+      : `The two numbers need to add to <b>${num(T[1])}</b> as well as multiply to <b>${num(T[2])}</b>.`;
+    out.push(`<span class="tag">O + I</span> Your outer and inner terms combine to <b>${Pr[1] === 0 ? "0" : monoU(Pr[1],1,v)}</b>, but the middle term is <b>${T[1] === 0 ? "0" : monoU(T[1],1,v)}</b>. ${tip}`);
+  }
+  if(Pr[0] !== T[0]) out.push(`<span class="tag">F</span> Each factor should start with just ${it(v || "u")}.`);
+  return out;
+}
+
+function usubSteps(P){
+  const S = [], g = insideHTML(P), L3 = P.lvl === 3;
+  const rootTool = L3 ? `<button type="button" class="tool" data-ins="√x" aria-label="Insert square root of x">${rootX()}</button>` : "";
+  const typeTip = P.lvl === 2 ? `<div class="tip">Type the fraction with a slash, like x/${P.a}.</div>`
+                : L3 ? `<div class="tip">Use the ${rootX()} button, or type sqrt(x).</div>` : "";
+  const rd = (raw) => P.lvl === 3 ? normRoot(raw) : clean(raw);
+
+  /* 1. Let u = ___ */
+  S.push({type:"input",
+    label:`Find the expression that shows up twice. Let ${it("u")} equal that expression.`,
+    fields:`<div class="usub-row">Let ${it("u")} = <input class="ans" data-f="0" aria-label="u equals">${rootTool}</div>${typeTip}`,
+    check(v){
+      if(isInside(P, innerRead(P, v[0]))) return true;
+      return `Look inside the parentheses. The same expression is squared in the first term and multiplied by ${num(Math.abs(P.B))} in the second term. Type that expression.`;
+    }});
+
+  /* 2. Rewrite with u */
+  S.push({type:"input", mathField:true,
+    label:`Rewrite the equation using ${it("u")}. Replace each (${g}) with ${it("u")}.`,
+    fields:`<div class="show math">${P.prompt}</div><div class="row"><span data-mf></span></div>
+      <div class="tip">Type ^ (Shift + 6) for an exponent box · → to leave it.</div>`,
+    check(v){
+      const q = parseQuadU(v[0]);
+      if(!q) return `Type an equation using ${it("u")}, like u^2 + 3u + 2 = 0.`;
+      const T = [1, P.B, P.C];
+      if(T.every((t,i) => close(q[i], t)) || T.every((t,i) => close(q[i], -t))) return true;
+      const s = Math.sign(q[0]) || 1;
+      if(!close(Math.abs(q[0]), 1)) return `(${g})<sup>2</sup> becomes ${sq(it("u"))}. Use the exponent box for the 2.`;
+      if(!close(s*q[1], P.B)) return `${coefTerm(P.B, "(" + g + ")")} becomes ${coefTerm(P.B, it("u"))}.`;
+      return `The number ${pm(P.C)} stays the same. Don’t forget = 0.`;
+    }});
+
+  /* 3. Factor */
+  S.push(factorStep(P, "u"));
+
+  /* 4. Solve for u */
+  const roots = [P.r1, P.r2];
+  S.push({type:"input",
+    label:`Set each factor equal to 0 and solve for ${it("u")}.`,
+    fields:`<div class="usub-row">${it("u")} = <input class="ans" data-f="0" aria-label="First value of u"><span class="or">or</span>${it("u")} = <input class="ans" data-f="1" aria-label="Second value of u"></div>`,
+    check(v){
+      const vals = v.map(s => readValue(s, "u"));
+      if(vals.some(x => x === null)) return `Type a number in each box.`;
+      if(sameSet(vals, roots)) return true;
+      const flip = vals.find(x => !roots.some(r => close(r,x)) && roots.some(r => close(r,-x)));
+      if(flip !== undefined) return `Check the sign. ${lin(1, flip, "u")} = 0 means ${it("u")} = ${num(-flip)}.`;
+      return `Set each factor equal to 0: ${lin(1, -P.r1, "u")} = 0 or ${lin(1, -P.r2, "u")} = 0.`;
+    }});
+
+  /* 5. Back-substitute */
+  S.push({type:"input",
+    label:`Put ${g} back in for ${it("u")}. Type it in each box.`,
+    fields:`<div class="usub-row"><input class="ans" data-f="0" aria-label="Expression equal to ${num(P.r1)}"> = ${num(P.r1)}
+      <span class="or">or</span><input class="ans" data-f="1" aria-label="Expression equal to ${num(P.r2)}"> = ${num(P.r2)}${rootTool}</div>${typeTip}`,
+    check(v){
+      if(v.every(s => isInside(P, innerRead(P, s)))) return true;
+      return `${it("u")} stands for ${g}. Type ${g} in both boxes.`;
+    }});
+
+  /* 6. Solve each equation for x */
+  roots.forEach((r, j) => {
+    const x = P.sols.length ? (P.lvl === 1 ? r - P.k : P.lvl === 2 ? P.a*(r - P.k) : (r - P.k)**2) : null;
+    S.push({type:"info", plain:true, html:`<div class="subhead">Solve <span class="math">${g} = ${num(r)}</span></div>`});
+    const undo = `${P.k > 0 ? "Subtract" : "Add"} ${num(Math.abs(P.k))} ${P.k > 0 ? "from" : "to"} both sides`;
+    if(P.lvl === 1){
+      S.push({type:"input", label:`${undo}. Type ${it("x")} = ___.`,
+        fields:`<input class="ans short" data-f="0" aria-label="Value of x" placeholder="x = ?">`,
+        check(v){
+          const n = readValue(v[0], "x");
+          if(n !== null && close(n, x)) return true;
+          return `${num(r)} ${P.k > 0 ? MINUS : "+"} ${num(Math.abs(P.k))} = ?`;
+        }});
+    } else {
+      const left = P.lvl === 2 ? fracX(P.a) : rootX(), right = r - P.k;
+      S.push({type:"input", label:`${undo}. Type the new equation.`,
+        fields:`<div class="usub-row"><input class="ans eq" data-f="0" aria-label="New equation">${rootTool}</div>${typeTip}`,
+        check(v){
+          const p = parseEq(rd(v[0]), P.vtok);
+          if(eqIs(p, P.ic, 0, right)) return true;
+          if(eqIs(p, P.ic, 0, r + P.k)) return `Check the sign. To undo ${pm(P.k)}, ${P.k > 0 ? "subtract" : "add"} ${num(Math.abs(P.k))}.`;
+          if(!p) return `Type an equation, like ${P.lvl === 2 ? `x/${P.a} = 4` : "sqrt(x) = 4"}.`;
+          return `Keep ${left} on one side. On the other side, find ${num(r)} ${P.k > 0 ? MINUS : "+"} ${num(Math.abs(P.k))}.`;
+        }});
+      S.push({type:"input",
+        label: P.lvl === 2 ? `Multiply both sides by ${P.a}. Type ${it("x")} = ___.` : `Square both sides. Type ${it("x")} = ___.`,
+        fields:`<input class="ans short" data-f="0" aria-label="Value of x" placeholder="x = ?">`,
+        check(v){
+          const n = readValue(v[0], "x");
+          if(n !== null && close(n, x)) return true;
+          return P.lvl === 2 ? `${num(right)} · ${P.a} = ?` : `If ${rootX()} = ${num(right)}, then ${it("x")} = ${num(right)}<sup>2</sup> = ?`;
+        }});
+    }
+  });
+
+  S.push({type:"input", kind:"final", label:`Write the solution set.`,
+    fields:`<div class="solset"><span class="braces">{<input class="ans set" data-f="0" aria-label="Solution set">}</span></div>`,
+    check(v){
+      const L = parseList(v[0]);
+      if(L === null) return `Type the solutions separated by a comma.`;
+      if(sameSet(L, P.sols)) return true;
+      return `Use the two values of ${it("x")} you found above.`;
+    }});
+  return S;
+}
+
+const usubEx1 = {
+  prompt:`Solve ${sq("(" + lin(1,-5) + ")")} − 2(${lin(1,-5)}) − 8 = 0`,
+  rows:[
+    {work:`Let ${it("u")} = ${lin(1,-5)}`, note:"The expression x − 5 shows up twice. Call it u."},
+    {work:`${quadU(-2,-8)} = 0`, note:"Replace each (x − 5) with u. Now it’s a quadratic you can factor."},
+    {work:`(${lin(1,-4,"u")})(${lin(1,2,"u")}) = 0`, note:"Two numbers that multiply to −8 and add to −2: −4 and 2."},
+    {work:`${it("u")} = 4 &nbsp;or&nbsp; ${it("u")} = ${MINUS}2`, note:"Set each factor equal to 0."},
+    {work:`${lin(1,-5)} = 4 &nbsp;or&nbsp; ${lin(1,-5)} = ${MINUS}2`, note:"Put x − 5 back in for u."},
+    {work:`${it("x")} = 9 &nbsp;or&nbsp; ${it("x")} = 3`, note:"Add 5 to both sides."},
+    {work:`{3, 9}`, note:"Solution set. Check: (9 − 5)² − 2(9 − 5) − 8 = 16 − 8 − 8 = 0 ✓"}
+  ]};
+const usubEx2 = {
+  prompt:`Solve ${sq("(" + fracX(2) + " + 1)")} − 5(${fracX(2)} + 1) + 6 = 0`,
+  rows:[
+    {work:`Let ${it("u")} = ${fracX(2)} + 1`, note:"The repeated expression has a fraction. Type it as x/2 + 1."},
+    {work:`${quadU(-5,6)} = 0`, note:"Replace each (x/2 + 1) with u."},
+    {work:`(${lin(1,-2,"u")})(${lin(1,-3,"u")}) = 0`, note:"−2 and −3 multiply to 6 and add to −5."},
+    {work:`${it("u")} = 2 &nbsp;or&nbsp; ${it("u")} = 3`, note:"Set each factor equal to 0."},
+    {work:`${fracX(2)} + 1 = 2 &nbsp;or&nbsp; ${fracX(2)} + 1 = 3`, note:"Put x/2 + 1 back in for u."},
+    {work:`${fracX(2)} = 1 &nbsp;or&nbsp; ${fracX(2)} = 2`, note:"Subtract 1 from both sides."},
+    {work:`${it("x")} = 2 &nbsp;or&nbsp; ${it("x")} = 4`, note:"Multiply both sides by 2."},
+    {work:`{2, 4}`, note:"Solution set."}
+  ]};
+const usubEx3 = {
+  prompt:`Solve ${sq("(" + rootX() + " − 1)")} − 3(${rootX()} − 1) + 2 = 0`,
+  rows:[
+    {work:`Let ${it("u")} = ${rootX()} − 1`, note:`The repeated expression has a square root. Type it as sqrt(x) − 1, or use the ${rootX()} button.`},
+    {work:`${quadU(-3,2)} = 0`, note:`Replace each (${rootX()} − 1) with u.`},
+    {work:`(${lin(1,-1,"u")})(${lin(1,-2,"u")}) = 0`, note:"−1 and −2 multiply to 2 and add to −3."},
+    {work:`${it("u")} = 1 &nbsp;or&nbsp; ${it("u")} = 2`, note:"Set each factor equal to 0."},
+    {work:`${rootX()} − 1 = 1 &nbsp;or&nbsp; ${rootX()} − 1 = 2`, note:`Put ${rootX()} − 1 back in for u.`},
+    {work:`${rootX()} = 2 &nbsp;or&nbsp; ${rootX()} = 3`, note:"Add 1 to both sides."},
+    {work:`${it("x")} = 4 &nbsp;or&nbsp; ${it("x")} = 9`, note:"Square both sides."},
+    {work:`{4, 9}`, note:`Solution set. Check: ${rad("9")} − 1 = 2, and 2<sup>2</sup> − 3(2) + 2 = 0 ✓`}
+  ]};
+
+/* =================================================================
+   EXTRANEOUS SOLUTIONS
+   √(px + q) = x + c    (Level 1: c = 0.  Level 3: √(px + q) + d = x, so c = −d)
+   Squaring gives x² + Bx + C = 0 with integer roots r1 < r2.
+   A root is real when r + c > 0, because a square root is never negative.
+   kind: "one" (1 real, 1 extraneous) | "two" (2 real) | "none" (0 real)
+   ================================================================= */
+const rootOf = rad;
+const plain = h => String(h).replace(/<[^>]+>/g, "");
+function genExt(lvl, kind){
+  for(let tries = 0; tries < 50000; tries++){
+    let c = 0, d = 0;
+    if(lvl === 2) c = sgn()*rint(1,6);
+    if(lvl === 3){ d = sgn()*rint(1,8); c = -d; }
+    const r1 = sgn()*rint(1,10), r2 = sgn()*rint(1,10);
+    if(r1 === r2 || r1 + c === 0 || r2 + c === 0) continue;
+    const p = 2*c + r1 + r2, q = c*c - r1*r2;
+    if(p === 0 || q === 0 || Math.abs(p) > 10 || Math.abs(q) > 60) continue;
+    if(kind !== "none" && p < 0) continue;        // keep the x term inside positive unless 0 real solutions needs it
+    const real = [r1,r2].filter(r => r + c > 0), ext = [r1,r2].filter(r => r + c < 0);
+    if(real.length !== (kind === "two" ? 2 : kind === "one" ? 1 : 0)) continue;
+    const P = {lvl, kind, p, q, c, d, r1: Math.min(r1,r2), r2: Math.max(r1,r2),
+      B: -(r1 + r2), C: r1*r2, real: real.sort((a,b)=>a-b), ext: ext.sort((a,b)=>a-b)};
+    P.sols = P.real;
+    P.radHTML = rootOf(lin(p, q));
+    P.isoHTML = `${P.radHTML} = ${lin(1, c)}`;
+    P.prompt = lvl === 3 ? `${P.radHTML} ${pm(d)} = ${it("x")}` : P.isoHTML;
+    return P;
+  }
+}
+/* "sqrt(2x+3) = x − 1" → {inner:[2,3], other:[1,−1]}; the square root must be alone on one side */
+function parseRootEq(raw){
+  let t = clean(raw);
+  const ins = [];
+  t = t.replace(/(?:sqrt|√)\(([^()]*)\)/g, (m, inner) => { ins.push(inner); return "R"; });
+  if(ins.length !== 1) return null;
+  const sides = t.split("=");
+  if(sides.length !== 2) return null;
+  const k = sides[0] === "R" ? 1 : sides[1] === "R" ? 0 : -1;
+  if(k < 0) return null;
+  const inner = parseSide(ins[0], "x"), other = parseSide(sides[k], "x");
+  return inner && other ? {inner, other} : null;
+}
+
+function extSteps(P){
+  const S = [], rhs = lin(1, P.c), sqRhs = seqU(polyU([1, 2*P.c, P.c*P.c]), false, null, "x");
+  const mfTip = `<div class="tip">Type ^ (Shift + 6) for an exponent box · → to leave it.</div>`;
+
+  /* Level 3: isolate the square root */
+  if(P.lvl === 3){
+    const act = `${P.d > 0 ? "Subtract" : "Add"} ${num(Math.abs(P.d))} ${P.d > 0 ? "from" : "to"} both sides`;
+    S.push({type:"input",
+      label:`Get the square root by itself. ${act}. Type the new equation.`,
+      fields:`<div class="show math">${P.prompt}</div>
+        <div class="usub-row"><input class="ans eq" data-f="0" aria-label="Equation with the square root by itself">
+        <button type="button" class="tool" data-ins="√()" data-caret="2" aria-label="Insert square root">${rad("( )")}</button></div>
+        <div class="tip">Type the square root as sqrt(${plain(lin(P.p,P.q))}) or use the ${rad("( )")} button. Keep the inside in parentheses.</div>`,
+      check(v){
+        const r = parseRootEq(v[0]);
+        if(!r) return `Type an equation with the square root alone on one side, like sqrt(${plain(lin(P.p,P.q))}) = x + 5.`;
+        if(!(close(r.inner[0], P.p) && close(r.inner[1], P.q))) return `Leave what’s inside the square root alone: ${lin(P.p,P.q)}.`;
+        if(close(r.other[0], 1) && close(r.other[1], P.c)) return true;
+        if(close(r.other[0], 1) && close(r.other[1], -P.c)) return `Check the sign. To undo ${pm(P.d)}, ${P.d > 0 ? "subtract" : "add"} ${num(Math.abs(P.d))}.`;
+        return `${act}. The other side becomes ${it("x")} ${P.d > 0 ? MINUS : "+"} ${num(Math.abs(P.d))}.`;
+      }});
+  }
+
+  /* Square both sides */
+  const T2 = [-1, P.p - 2*P.c, P.q - P.c*P.c];
+  S.push({type:"input", mathField:true,
+    label: P.c === 0 ? `Square both sides. Type the new equation.`
+                     : `Square both sides. Expand (${rhs})<sup>2</sup> = (${rhs})(${rhs}), then type the new equation.`,
+    fields:`<div class="show math">${P.isoHTML}</div><div class="row"><span data-mf></span></div>${mfTip}`,
+    check(v){
+      const q = parseQuadV(v[0], "x");
+      if(!q) return P.c === 0 ? `Type an equation like 2x + 3 = x^2.` : `Type the equation without parentheses. Multiply out (${rhs})(${rhs}) first.`;
+      if(sameOrNeg(q.d, T2)) return true;
+      if(!close(Math.abs(q.d[0]), 1)) return `Squaring ${rhs} gives an ${sq(it("x"))} term. Use the exponent box for the 2.`;
+      if(P.c !== 0 && sameOrNeg(q.d, [-1, P.p, P.q - P.c*P.c])) return `Don’t forget the middle term: (${rhs})<sup>2</sup> = ${sqRhs}.`;
+      return `Squaring ${P.radHTML} leaves just ${lin(P.p,P.q)}. Squaring ${rhs} gives ${sqRhs}.`;
+    }});
+
+  /* Set it equal to 0 */
+  S.push({type:"input", mathField:true,
+    label:`Move every term to one side so the other side is 0. Keep the ${sq(it("x"))} term positive.`,
+    fields:`<div class="row"><span data-mf></span></div>${mfTip}`,
+    check(v){
+      const q = parseQuadV(v[0], "x");
+      if(!q) return `Type an equation like x^2 − 2x − 3 = 0.`;
+      const T = [1, P.B, P.C];
+      const zeroSide = q.R.every(z => close(z,0)) || q.L.every(z => close(z,0));
+      if(sameOrNeg(q.d, T) && zeroSide) return true;
+      if(sameOrNeg(q.d, T)) return `Those terms are right. Now move them all to one side so the other side is just 0.`;
+      return `${P.c === 0 ? "" : `Start from ${lin(P.p,P.q)} = ${sqRhs}. `}Subtract ${lin(P.p,P.q)} from both sides, then combine like terms.`;
+    }});
+
+  /* Factor */
+  S.push(factorStep(P, "x"));
+
+  /* Solve */
+  const roots = [P.r1, P.r2];
+  S.push({type:"input",
+    label:`Set each factor equal to 0 and solve for ${it("x")}.`,
+    fields:`<div class="usub-row">${it("x")} = <input class="ans" data-f="0" aria-label="First value of x"><span class="or">or</span>${it("x")} = <input class="ans" data-f="1" aria-label="Second value of x"></div>`,
+    check(v){
+      const vals = v.map(s => readValue(s, "x"));
+      if(vals.some(x => x === null)) return `Type a number in each box.`;
+      if(sameSet(vals, roots)) return true;
+      const flip = vals.find(x => !roots.some(r => close(r,x)) && roots.some(r => close(r,-x)));
+      if(flip !== undefined) return `Check the sign. ${lin(1, flip)} = 0 means ${it("x")} = ${num(-flip)}.`;
+      return `Set each factor equal to 0: ${lin(1, -P.r1)} = 0 or ${lin(1, -P.r2)} = 0.`;
+    }});
+
+  /* Check each answer in the original equation */
+  S.push({type:"info", html:`<div class="step-label">Now check each answer in the original equation</div>
+    Squaring both sides can create answers that don’t work. A square root is never negative, so each answer has to be tested.
+    <div class="show math">${P.prompt}</div>`});
+  roots.forEach(r => {
+    const inVal = P.p*r + P.q, L = Math.sqrt(inVal) + (P.lvl === 3 ? P.d : 0), R = P.lvl === 3 ? r : r + P.c;
+    const inSub = `${P.p === 1 ? "" : P.p === -1 ? MINUS : num(P.p)}(${num(r)}) ${pm(P.q)}`;
+    const leftHTML = rootOf(inSub) + (P.lvl === 3 ? ` ${pm(P.d)}` : "");
+    const rightHTML = P.lvl === 2 ? `(${num(r)}) ${pm(P.c)}` : num(r);
+    S.push({type:"info", plain:true, html:`<div class="subhead">Check <span class="math">${it("x")} = ${num(r)}</span></div>`});
+    S.push({type:"input",
+      label:`Substitute ${num(r)} for ${it("x")} and simplify ${P.lvl === 2 ? "each side" : "the left side"}.`,
+      fields:`<div class="usub-row">Left side: <span class="math">${leftHTML}</span> = <input class="ans short" data-f="0" aria-label="Value of the left side"></div>
+        ${P.lvl === 2 ? `<div class="usub-row" style="margin-top:8px">Right side: <span class="math">${rightHTML}</span> = <input class="ans short" data-f="1" aria-label="Value of the right side"></div>`
+                      : `<div class="usub-row" style="margin-top:8px">Right side: <span class="math">${it("x")} = ${num(r)}</span></div>`}`,
+      check(v){
+        const a = parseNum(v[0]);
+        if(a === null || !close(a, L)){
+          return `Inside the square root: ${inSub} = ${num(inVal)}, and ${rootOf(num(inVal))} = ${num(Math.sqrt(inVal))}.${P.lvl === 3 ? ` Then ${num(Math.sqrt(inVal))} ${pm(P.d)} = ?` : ""}`;
+        }
+        if(P.lvl === 2){
+          const b = parseNum(v[1]);
+          if(b === null || !close(b, R)) return `Right side: ${num(r)} ${pm(P.c)} = ?`;
+        }
+        return true;
+      }});
+    S.push({type:"info", html: close(L, R)
+      ? `${num(L)} = ${num(R)} ✓ &nbsp;So ${it("x")} = ${num(r)} is a <b>real solution</b>.`
+      : `${num(L)} ≠ ${num(R)} ✗ &nbsp;So ${it("x")} = ${num(r)} is <b>extraneous</b>. Squaring created it, but it doesn’t work in the original equation.`});
+  });
+
+  /* Sort them */
+  S.push({type:"input",
+    label:`Sort your answers. Type none (or leave a box blank) if a box has no values.`,
+    fields:`<div class="solset"><span class="setlab">Solution(s):</span><span class="braces">{<input class="ans set" data-f="0" aria-label="Real solutions">}</span></div>
+      <div class="solset" style="margin-top:8px"><span class="setlab">Extraneous:</span><span class="braces">{<input class="ans set" data-f="1" aria-label="Extraneous solutions">}</span></div>`,
+    allowBlank:true,
+    check(v){
+      const a = parseList(v[0]), b = parseList(v[1]);
+      if(a === null || b === null) return `Type the values separated by a comma, or none.`;
+      if(sameSet(a, P.real) && sameSet(b, P.ext)) return true;
+      return `Use your checks above: answers with ✓ are solutions, and answers with ✗ are extraneous.`;
+    }});
+  return S;
+}
+
+const extEx1 = {
+  prompt:`Solve ${rootOf(lin(2,3))} = ${it("x")}`,
+  rows:[
+    {work:`${lin(2,3)} = ${sq(it("x"))}`, note:"Square both sides. Squaring a square root leaves what’s inside."},
+    {work:`${seqU(polyU([1,-2,-3]),false,null,"x")} = 0`, note:"Subtract 2x + 3 from both sides."},
+    {work:`(${lin(1,-3)})(${lin(1,1)}) = 0`, note:"Factor: −3 and 1 multiply to −3 and add to −2."},
+    {work:`${it("x")} = 3 &nbsp;or&nbsp; ${it("x")} = ${MINUS}1`, note:"These are possible answers. Now check each one."},
+    {work:`${rootOf("2(3) + 3")} = ${rootOf("9")} = 3 ✓`, note:"x = 3: the left side is 3 and the right side is 3. Real solution."},
+    {work:`${rootOf(`2(${MINUS}1) + 3`)} = ${rootOf("1")} = 1 ≠ ${MINUS}1 ✗`, note:"x = −1: the left side is 1 but the right side is −1. Extraneous."},
+    {work:`Solution(s): {3} &nbsp; Extraneous: {${MINUS}1}`, note:"Sort the answers."}
+  ]};
+const extEx2 = {
+  prompt:`Solve ${rootOf(lin(1,7))} = ${lin(1,1)}`,
+  rows:[
+    {work:`${lin(1,7)} = ${seqU(polyU([1,2,1]),false,null,"x")}`, note:"Square both sides. (x + 1)² = (x + 1)(x + 1) = x² + 2x + 1. Don’t forget the middle term."},
+    {work:`${seqU(polyU([1,1,-6]),false,null,"x")} = 0`, note:"Subtract x + 7 from both sides."},
+    {work:`(${lin(1,3)})(${lin(1,-2)}) = 0`, note:"Factor."},
+    {work:`${it("x")} = ${MINUS}3 &nbsp;or&nbsp; ${it("x")} = 2`, note:"Possible answers. Check each one."},
+    {work:`${rootOf("(2) + 7")} = 3 and (2) + 1 = 3 ✓`, note:"x = 2 works. Real solution."},
+    {work:`${rootOf(`(${MINUS}3) + 7`)} = 2 but (${MINUS}3) + 1 = ${MINUS}2 ✗`, note:"x = −3: 2 ≠ −2. Extraneous."},
+    {work:`Solution(s): {2} &nbsp; Extraneous: {${MINUS}3}`, note:"Sort the answers."}
+  ]};
+const extEx3 = {
+  prompt:`Solve ${rootOf(lin(5,-9))} + 1 = ${it("x")}`,
+  rows:[
+    {work:`${rootOf(lin(5,-9))} = ${lin(1,-1)}`, note:"Get the square root by itself first: subtract 1 from both sides. Now it looks like Level 2."},
+    {work:`${lin(5,-9)} = ${seqU(polyU([1,-2,1]),false,null,"x")}`, note:"Square both sides and expand (x − 1)²."},
+    {work:`${seqU(polyU([1,-7,10]),false,null,"x")} = 0`, note:"Subtract 5x − 9 from both sides."},
+    {work:`(${lin(1,-2)})(${lin(1,-5)}) = 0`, note:"Factor."},
+    {work:`${it("x")} = 2 &nbsp;or&nbsp; ${it("x")} = 5`, note:"Possible answers. Check each in the ORIGINAL equation."},
+    {work:`${rootOf("5(2) − 9")} + 1 = 1 + 1 = 2 ✓`, note:"x = 2 works."},
+    {work:`${rootOf("5(5) − 9")} + 1 = 4 + 1 = 5 ✓`, note:"x = 5 works too."},
+    {work:`Solution(s): {2, 5} &nbsp; Extraneous: none`, note:"On this level, both answers can work, one can, or neither can."}
+  ]};
+
+/* =================================================================
+   TOPICS (tabs)
+   ================================================================= */
+const TOPICS = [
+  { id:"abs", tab:"Absolute Value", title:"Absolute Value Equations",
+    blurb:"Solve absolute value equations with look inside and u-substitution.",
+    correctInARow: 4, special: true,         // each run of 4 has one problem with 1 or 0 solutions
+    steps: guidedSteps,
+    levels:[
+      { name:"Level 1: Look inside",
+        intro:`Equations like |ax ± b| = c. Look inside the absolute value bars, then solve both equations.`,
+        example: absExample1, generate: k => { const P = genLevel1(k); P.prompt = eqText(P); return P; } },
+      { name:"Level 2: U-substitution, then look inside",
+        intro:`Equations like a|bx ± c| ± d = e. Let u be the absolute value, solve for u, then look inside. Answers can be decimals like 2.5, 0.75, or −1.4.`,
+        example: absExample2, generate: k => { const P = genLevel2(k); P.prompt = eqText(P); return P; } }
+    ]},
+  { id:"usub", tab:"U-Substitution", title:"U-Substitution: Quadratic Form",
+    blurb:"Spot the expression that repeats, let u equal it, factor, then solve for x.",
+    correctInARow: 3, special: false,
+    steps: usubSteps,
+    levels:[
+      { name:"Level 1: u = x ± c",
+        intro:`Equations like (x − 5)<sup>2</sup> − 2(x − 5) − 8 = 0. Let u = x − 5, factor, then solve for x.`,
+        example: usubEx1, generate: () => genUsub(1) },
+      { name:"Level 2: u = x/a ± b",
+        intro:`Now the repeated expression has a fraction, like ${fracX(3)} − 2.`,
+        example: usubEx2, generate: () => genUsub(2) },
+      { name:`Level 3: u = ${rootX()} ± c`,
+        intro:`Now the repeated expression has a square root, like ${rootX()} + 4. Square both sides at the end.`,
+        example: usubEx3, generate: () => genUsub(3) }
+    ]},
+  { id:"ext", tab:"Extraneous Solutions", title:"Extraneous Solutions",
+    blurb:"Square both sides to solve, then check every answer in the original equation. Answers that don’t work are extraneous.",
+    correctInARow: 3, special: false, realExt: true,
+    steps: extSteps,
+    levels:[
+      { name:`Level 1: ${rad("ax + b")} = x`,
+        intro:`Equations like ${rootOf(lin(2,3))} = ${it("x")}. Each has one real solution and one extraneous solution.`,
+        example: extEx1, pickKind: () => "one", generate: k => genExt(1, k) },
+      { name:`Level 2: ${rad("ax + b")} = x ± c`,
+        intro:`Now the right side is ${it("x")} ± a number, so (x ± c)<sup>2</sup> has a middle term. One real solution and one extraneous solution.`,
+        example: extEx2, pickKind: () => "one", generate: k => genExt(2, k) },
+      { name:`Level 3: ${rad("ax + b")} ± d = x`,
+        intro:`Get the square root by itself first. Then there might be 2 real solutions, 1 of each, or no real solutions at all.`,
+        example: extEx3,
+        /* each run of 3 includes at least one problem with 2 real or 0 real solutions */
+        pickKind: sp => sp ? pick(["two","none"]) : pick(["two","one","none"]),
+        generate: k => genExt(3, k) }
+    ]}
+];
+
+/* ---- exponent-box math field (from the level-up template) ----
+   Type ^ to open a raised exponent box. → (at the end) or Tab leaves it. */
+function mathField(onEnter){
+  const wrap = document.createElement("span");
+  wrap.className = "mathfield";
+  const size = inp => inp.style.width = Math.max(inp.classList.contains("exp") ? 1.5 : 1, inp.value.length + .5) + "ch";
+  function seg(isExp, after){
+    const inp = document.createElement("input");
+    inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off"); inp.spellcheck = false;
+    inp.setAttribute("aria-label", isExp ? "exponent" : "equation");
+    if(isExp) inp.classList.add("exp");
+    after ? after.after(inp) : wrap.append(inp);
+    size(inp);
+    inp.addEventListener("input", () => {
+      if(inp.value.includes("^")){
+        const [l, ...r] = inp.value.split("^");
+        inp.value = l; size(inp);
+        if(!isExp){ const e = seg(true, inp); e.value = r.join(""); size(e); e.focus(); }
+        return;
+      }
+      size(inp);
+    });
+    inp.addEventListener("keydown", ev => {
+      if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); return; }
+      if(ev.key === "^" && !isExp){ ev.preventDefault(); seg(true, inp).focus(); return; }
+      const atEnd = inp.selectionStart === inp.value.length;
+      if(isExp && (ev.key === "ArrowRight" && atEnd || ev.key === "Tab" && !ev.shiftKey)){
+        ev.preventDefault();
+        let next = inp.nextElementSibling;
+        if(!next || next.classList.contains("exp")) next = seg(false, inp);
+        next.focus(); next.setSelectionRange(0,0);
+        return;
+      }
+      if(ev.key === "Backspace" && inp.value === "" && inp.previousElementSibling){
+        ev.preventDefault();
+        const prev = inp.previousElementSibling; inp.remove();
+        prev.focus(); prev.setSelectionRange(prev.value.length, prev.value.length);
+      }
+    });
+    return inp;
+  }
+  const first = seg(false);
+  wrap.addEventListener("click", e => { if(e.target === wrap) wrap.lastElementChild.focus(); });
+  return {
+    el: wrap,
+    focus: () => first.focus(),
+    value: () => [...wrap.children].map(i => i.classList.contains("exp") ? (i.value ? `^(${i.value})` : "") : i.value).join("")
+  };
+}
+
+/* =================================================================
+   STORAGE + TEACHER MODE
+   ================================================================= */
+const TEACHER_HASH = "07bfe79e654de8803f0a45b8df0559a19e7f6bfba1f093881dad684ddcd836e4"; // SHA-256 only
+const KEY = s => `${ACTIVITY.id}:${s}`;
+function load(name, fallback){
+  try { const v = localStorage.getItem(KEY(name)); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(name, value){ try { localStorage.setItem(KEY(name), JSON.stringify(value)); } catch(e){} }
+let progress = load("progress", { completed: [] });
+if(!progress || !Array.isArray(progress.completed)) progress = { completed: [] };
+let teacher = load("teacher", false) === true;
+const lvKey = (t, i) => `${t}-${i}`;
+const isDone = (t, i) => progress.completed.includes(lvKey(t,i));
+const isUnlocked = (t, i) => teacher || i === 0 || isDone(t, i-1);
+function markDone(t, i){ if(!isDone(t,i)){ progress.completed.push(lvKey(t,i)); save("progress", progress); } }
+
+/* =================================================================
+   VIEWS
+   ================================================================= */
+const app = document.getElementById("app");
+const tabsEl = document.getElementById("tabs");
+let currentTab = TOPICS[0].id;
+
+function drawTabs(){
+  tabsEl.innerHTML = "";
+  [...TOPICS.map(t => ({id:t.id, label:t.tab})), {id:"teacher", label:"Teacher"}].forEach(t => {
+    const b = document.createElement("button");
+    b.className = "tab"; b.setAttribute("role","tab"); b.textContent = t.label;
+    b.setAttribute("aria-selected", String(t.id === currentTab));
+    b.onclick = () => { currentTab = t.id; t.id === "teacher" ? showTeacher() : showMap(); };
+    tabsEl.append(b);
+  });
+  document.getElementById("teacherFlag").hidden = !teacher;
+}
+const topic = () => TOPICS.find(t => t.id === currentTab);
+
+function showMap(){
+  drawTabs();
+  const T = topic();
+  app.innerHTML = `<h2>${esc(T.title)}</h2><p class="map-intro">${T.blurb} Get ${T.correctInARow} correct in a row to unlock the next level.</p><ul class="levels"></ul>`;
+  const ul = app.querySelector("ul");
+  T.levels.forEach((lv, i) => {
+    const li = document.createElement("li");
+    const open = isUnlocked(T.id, i), done = isDone(T.id, i);
+    li.innerHTML = `<button class="level-btn ${done ? "done" : ""}" ${open ? "" : "disabled"}>
+      <span class="badge">${done ? "✓" : open ? i+1 : "🔒"}</span>
+      <span><span class="level-name">${lv.name}</span><br>
+      <span class="level-sub">${done ? "Complete — practice again anytime" : open ? lv.intro : "Finish the level above to unlock"}</span></span></button>`;
+    li.querySelector("button").onclick = () => showLevel(i);
+    ul.append(li);
+  });
+}
+
+function showLevel(i){
+  drawTabs();
+  const T = topic(), lv = T.levels[i], N = T.correctInARow;
+  let streak = 0;
+  let specialAt = rint(0, N-1);        // which problem in this run of N has 1 or 0 solutions
+  app.innerHTML = `
+    <button class="back">Back to levels</button>
+    <h2>${lv.name}</h2>
+    <p class="intro">${lv.intro}</p>
+    <details class="example" open>
+      <summary>Worked example</summary>
+      <div class="ex-prompt math">${lv.example.prompt}</div>
+      <div class="ex-grid"><div class="h">Work</div><div class="h">Commentary</div>
+        ${lv.example.rows.map(r => `<div class="w">${r.work}</div><div class="n">${r.note}</div>`).join("")}
+      </div>
+    </details>
+    <div class="card"><div class="meter" aria-live="polite"></div><div id="problem"></div></div>
+    <div id="winBox"></div>`;
+  app.querySelector(".back").onclick = showMap;
+  const meter = app.querySelector(".meter");
+  const drawMeter = () => meter.innerHTML = `<span>Correct in a row:</span>` +
+    Array.from({length:N}, (_, k) => `<span class="dot ${k < streak ? "on" : ""}" aria-hidden="true"></span>`).join("") +
+    `<span>${streak} of ${N}</span>`;
+  drawMeter();
+
+  function nextProblem(){
+    const isSp = streak === specialAt;
+    const kind = lv.pickKind ? lv.pickKind(isSp) : (T.special && isSp ? pick(["one","none"]) : "two");
+    const P = lv.generate(kind);
+    if(window.__lab) window.__lab.last = P;
+    const box = app.querySelector("#problem");
+    const setBox = (id, label) => `<span class="braces">{<input class="ans set" id="${id}" aria-label="${label}" autocomplete="off" autocapitalize="off" spellcheck="false">}</span>`;
+    const two = !!T.realExt;
+    box.innerHTML = `
+      <p class="prompt math">Solve: ${P.prompt}</p>
+      <p class="directions">${two
+        ? "Solve, then check each answer. Type the real solutions in the first box and the extraneous ones in the second, separated by a comma. Type <b>none</b> or leave a box blank if it has no values."
+        : `Type the solutions separated by a comma.${T.special ? " If there is only one, type just that one. If there is no solution, type <b>no solution</b> or leave the box blank." : ""}`}</p>
+      ${two
+        ? `<div class="solset"><span class="setlab">Solution(s):</span>${setBox("firstTry","Real solutions")}</div>
+           <div class="solset" style="margin-top:8px"><span class="setlab">Extraneous:</span>${setBox("firstTry2","Extraneous solutions")}</div>
+           <div class="row" style="margin-top:10px"><button class="btn" id="checkFirst">Check</button></div>`
+        : `<div class="solset"><span class="setlab">Solution set:</span>${setBox("firstTry","Solution set")}
+           <button class="btn" id="checkFirst">Check</button></div>`}
+      <div class="feedback" id="fbFirst" role="status"></div>
+      <div id="guide"></div>`;
+    const inp = box.querySelector("#firstTry"), inp2 = box.querySelector("#firstTry2");
+    const fb = box.querySelector("#fbFirst"), btn = box.querySelector("#checkFirst");
+    const check = () => {
+      const L = parseList(inp.value), L2 = two ? parseList(inp2.value) : [];
+      if(L === null || L2 === null){
+        fb.className = "feedback bad";
+        fb.innerHTML = `I can’t read that yet. <span class="hint">Type numbers separated by a comma, like 5, ${MINUS}3. You can use decimals or fractions.</span>`;
+        return;
+      }
+      inp.disabled = true; if(inp2) inp2.disabled = true; btn.remove();
+      const ok = two ? sameSet(L, P.real) && sameSet(L2, P.ext) : sameSet(L, P.sols);
+      if(ok){
+        fb.className = "feedback good";
+        fb.textContent = two
+          ? `Correct! Solution(s): ${P.real.length ? setText(P.real) : "none"}. Extraneous: ${P.ext.length ? setText(P.ext) : "none"}.`
+          : `Correct! The solution set is ${P.sols.length ? setText(P.sols) : "{ } — no solution"}.`;
+        finishProblem(true);
+      } else {
+        const all = two ? P.real.concat(P.ext) : P.sols;
+        const some = uniq(L.concat(L2)).some(x => all.some(y => close(x,y)));
+        fb.className = "feedback bad";
+        fb.innerHTML = `Not yet. <span class="hint">${some ? "Part of your answer is right, but not all of it. " : ""}Let’s work through it step by step.</span>`;
+        runGuide(P, box.querySelector("#guide"));
+      }
+    };
+    btn.onclick = check;
+    inp.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); inp2 ? inp2.focus() : check(); } });
+    if(inp2) inp2.addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); check(); } });
+    inp.focus();
+  }
+
+  function runGuide(P, container){
+    const steps = T.steps(P);
+    container.className = "guide";
+    container.innerHTML = `<p class="guide-title">Step by step</p>`;
+    let k = 0;
+    const advance = () => {
+      while(k < steps.length && steps[k].type === "info"){
+        const d = document.createElement("div");
+        d.className = steps[k].plain ? "" : "step info";
+        d.innerHTML = steps[k].html;
+        container.append(d); k++;
+      }
+      if(k >= steps.length){ finishProblem(false); return; }
+      const st = steps[k];
+      const div = document.createElement("div");
+      div.className = "step";
+      div.innerHTML = `<div class="step-label">${st.label}</div>${st.fields}
+        <div class="row" style="margin-top:8px"><button class="btn chk">Check</button></div>
+        <div class="feedback" role="status"></div>`;
+      container.append(div);
+      const inputs = [...div.querySelectorAll("input[data-f]")];
+      inputs.forEach(x => { x.setAttribute("autocomplete","off"); x.setAttribute("autocapitalize","off"); x.spellcheck = false; });
+      const btn = div.querySelector(".chk"), fb = div.querySelector(".feedback");
+      let mf = null;
+      const values = () => mf ? [mf.value()] : inputs.map(x => x.value);
+      const check = () => {
+        const vals = values();
+        if(!st.allowBlank && st.kind !== "look" && vals.some(v => v.trim() === "")){
+          fb.className = "feedback bad"; fb.innerHTML = `<span class="hint">Fill in ${inputs.length > 1 ? "every box" : "the box"} first.</span>`; return;
+        }
+        const r = st.check(vals, div);
+        if(r === true){
+          div.classList.add("ok");
+          div.querySelectorAll("input").forEach(x => x.disabled = true);
+          div.querySelectorAll("button").forEach(b => b.remove());
+          const f = div.querySelector(".foil"); if(f) f.remove();
+          fb.className = "feedback good"; fb.textContent = "Correct";
+          k++; advance();
+        } else {
+          fb.className = "feedback bad"; fb.innerHTML = `Not yet. <span class="hint">${r}</span>`;
+        }
+      };
+      btn.onclick = check;
+      if(st.mathField){
+        mf = mathField(check);
+        div.querySelector("[data-mf]").replaceWith(mf.el);
+      }
+      if(st.mount) st.mount(div);
+      /* √x button: insert into the box last used in this step */
+      let lastInput = inputs[0];
+      inputs.forEach(x => x.addEventListener("focus", () => lastInput = x));
+      div.querySelectorAll("[data-ins]").forEach(b => b.addEventListener("click", () => {
+        const t = lastInput, s = t.selectionStart ?? t.value.length, e2 = t.selectionEnd ?? t.value.length;
+        t.value = t.value.slice(0, s) + b.dataset.ins + t.value.slice(e2);
+        const at = s + (b.dataset.caret ? +b.dataset.caret : b.dataset.ins.length);
+        t.focus(); t.setSelectionRange(at, at);
+      }));
+      inputs.forEach((x, j) => x.addEventListener("keydown", e => {
+        if(e.key !== "Enter") return;
+        e.preventDefault();
+        if(j < inputs.length - 1) inputs[j+1].focus(); else check();
+      }));
+      mf ? mf.focus() : inputs[0].focus();
+    };
+    advance();
+  }
+
+  function finishProblem(clean){
+    streak = clean ? streak + 1 : 0;
+    if(!clean) specialAt = rint(0, N-1);
+    drawMeter();
+    const work = app.querySelector("#problem");
+    if(streak >= N){
+      markDone(T.id, i);
+      const nextOpen = i + 1 < T.levels.length;
+      app.querySelector("#winBox").innerHTML = `<div class="win" role="status"><strong>Level complete!</strong>
+        ${nextOpen ? `${esc(T.levels[i+1].name.split(":")[0])} is unlocked.` : `You finished every ${esc(T.tab)} level.`}
+        <div class="row" style="margin-top:10px">
+          ${nextOpen ? `<button class="btn go" id="goNext">Go to ${esc(T.levels[i+1].name.split(":")[0])}</button>` : ""}
+          <button class="btn alt" id="goMap">Back to levels</button></div></div>`;
+      const gn = document.getElementById("goNext"); if(gn) gn.onclick = () => showLevel(i+1);
+      document.getElementById("goMap").onclick = showMap;
+      streak = 0; specialAt = rint(0, N-1);
+    }
+    const nb = document.createElement("button");
+    nb.className = "btn"; nb.style.marginTop = "14px";
+    nb.textContent = clean ? "Next problem" : "Try another problem";
+    nb.onclick = () => { app.querySelector("#winBox").innerHTML = ""; drawMeter(); nextProblem(); };
+    work.append(nb);
+    if(!clean){
+      const msg = document.createElement("p");
+      msg.className = "note";
+      msg.textContent = `You finished this one with help, so your streak starts over. Get ${N} in a row on your own to pass the level.`;
+      work.append(msg);
+    }
+    nb.focus();
+  }
+
+  nextProblem();
+}
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+function showTeacher(){
+  drawTabs();
+  app.innerHTML = `<section class="teacher">
+    <h2>Teacher</h2>
+    ${teacher ? `
+      <p>Teacher mode is on. Every level in every tab is unlocked on this device only.</p>
+      <div class="row"><button class="btn" id="off">Turn off teacher mode</button>
+      <button class="btn alt" id="reset">Reset progress on this device</button></div>
+      <p class="feedback" id="msg"></p>` : `
+      <p>Enter the passphrase to unlock every level on this device.</p>
+      <div class="row"><input type="password" id="pw" aria-label="Passphrase">
+      <button class="btn" id="go">Unlock</button></div>
+      <p class="feedback" id="msg"></p>`}
+    <p class="note">Progress is saved in this browser. Students on a different device or browser start fresh.</p>
+  </section>`;
+  const msg = document.getElementById("msg");
+  if(teacher){
+    document.getElementById("off").onclick = () => { teacher = false; save("teacher", false); showTeacher(); };
+    document.getElementById("reset").onclick = () => {
+      progress = { completed: [] }; save("progress", progress);
+      msg.className = "feedback good"; msg.textContent = "Progress reset.";
+    };
+  } else {
+    const pw = document.getElementById("pw");
+    const tryUnlock = async () => {
+      try {
+        if(await sha256(pw.value.trim().toLowerCase()) === TEACHER_HASH){
+          teacher = true; save("teacher", true); showTeacher();
+        } else { msg.className = "feedback bad"; msg.textContent = "That passphrase doesn’t match."; }
+      } catch(e){ msg.className = "feedback bad"; msg.textContent = "Unlocking needs the https version of this page."; }
+    };
+    document.getElementById("go").onclick = tryUnlock;
+    pw.addEventListener("keydown", e => { if(e.key === "Enter") tryUnlock(); });
+  }
+}
+
+/* expose pure functions for testing */
+window.__lab = {genExt, parseRootEq, parseQuadV, genLevel1, genLevel2, genUsub, parseQuadU, parseFactorU, innerRead, isInside, normRoot, guidedSteps, parseList, parseEq, eqIs, readValue, sameSet, isNice, solsFor};
+
+showMap();
+})();
+</script>
+</body>
+</html>
